@@ -1,55 +1,137 @@
-# SOAR-Human-In-The-Loop-Automation
-Automated Incident Response playbook using a 3B SOAR workflow, LimaCharlie EDR, VirusTotal, and ServiceNow, featuring Human-in-the-Loop analyst approval gates, endpoint containment, and dynamic ITSM ticket logging.
 
-![Category](https://img.shields.io/badge/Domain-SOC%20Automation%20%26%20IR-blue)
 
-![SOAR](https://img.shields.io/badge/SOAR-Tines%203B-purple)
 
-![Architecture](https://img.shields.io/badge/Architecture-Human--in--the--Loop%20(HITL)-orange)
+# SOAR – Human-in-the-Loop Automation
 
+Automated Incident Response playbook using Tines 3B, LimaCharlie EDR, VirusTotal, Slack, Gmail and ServiceNow, featuring Human-in-the-Loop analyst approval, endpoint containment and incident ticket management.
+
+![SOAR](https://img.shields.io/badge/Domain-SOC%20Automation-blue)
 ![EDR](https://img.shields.io/badge/EDR-LimaCharlie-green)
-
+![SOAR Platform](https://img.shields.io/badge/SOAR-Tines-purple)
 ![ITSM](https://img.shields.io/badge/ITSM-ServiceNow-brightgreen)
 
 ---
 
 ## 📌 Overview
-When a Windows endpoint runs the credential-dumping tool **LaZagne**, LimaCharlie detects it and sends the alert to the SOAR workflow. The workflow checks the file hash on VirusTotal, alerts the SOC on Slack and Gmail, and asks an analyst to approve or decline containment.
 
-* A **Yes** decision isolates the host and requests process termination.
-* A **No** decision sends the alert to manual investigation. 
-* Either way, a ServiceNow incident ticket is dynamically logged.
-  
-### 🎯 MITRE ATT&CK Mapping
-* **Tactics:** [TA0006: Credential Access](https://attack.mitre.org/tactics/TA0006/)
-* **Technique:** [T1555: Credentials from Password Stores](https://attack.mitre.org/techniques/T1555/)
-* **Sub-techniques:** [T1555.003: Credentials from Web Browsers](https://attack.mitre.org/techniques/T1555/003/)
-  
-## 🗺️ Architecture & Workflow
+This project demonstrates a Human-in-the-Loop Security Orchestration, Automation and Response (SOAR) workflow.
 
-The end-to-end incident response playbook is orchestrated through **Tines 3B**, linking EDR telemetry, threat enrichment, analyst decision gates, and ITSM ticketing.
+When a Windows endpoint executes LaZagne, a credential-dumping tool, LimaCharlie detects the activity and sends an alert to the SOAR workflow.
 
-<img width="928" height="237" alt="Screenshot_15-10-2026_14433_copper-quinoa 3b dev" src="https://github.com/user-attachments/assets/e7050635-07d9-45fe-874a-225020272bbe" />
+The workflow performs file hash reputation enrichment using VirusTotal, sends notifications through Slack and Gmail, and presents an approval page where an analyst decides whether containment should proceed.
 
-##  ⚙️ How it works
-1.Detect: a LimaCharlie D&R rule fires when LaZagne runs.
+Two response paths were implemented and successfully tested:
 
-2.Enrich: the file hash is looked up on VirusTotal.
+- **YES – Approve:** The workflow requests endpoint network isolation and process termination through the LimaCharlie API. A ServiceNow incident ticket is created.
+- **NO – Reject:** No containment action is performed. The alert is routed for manual investigation, and a ServiceNow incident ticket is created.
 
-3.Notify: Slack and Gmail receive the alert, the VirusTotal score and the approval link.
-
-4.Decide: a signed-in analyst chooses Yes or No on the approval page.
-
-5.Respond: on Yes, the incident is created and host isolation and process termination are requested through the LimaCharlie API. On No, no containment runs, and a ServiceNow ticket is created to track the manual investigation (it can later be closed as a false positive or escalated).
+Both paths demonstrate analyst-controlled incident response.
 
 ---
-## 🛡️ Detection Engineering (LimaCharlie D&R Rule)
 
-To catch credential-harvesting activity before LaZagne can exfiltrate passwords, a custom **Detection and Response (D&R) rule** was authored in LimaCharlie. 
+## 🎯 Project Objectives
 
-The rule evaluates Windows process creation events against file paths, command-line parameters, and known bad file hashes, triggering a report alert and tagging the sensor for tracking.
+- Build a SOAR workflow using Tines.
+- Integrate LimaCharlie EDR for endpoint detection.
+- Detect LaZagne execution using a custom Detection and Response rule.
+- Enrich file hash information using VirusTotal.
+- Send security notifications through Slack and Gmail.
+- Implement Human-in-the-Loop analyst approval.
+- Test both YES and NO response paths.
+- Request endpoint isolation and process termination through the LimaCharlie API.
+- Create ServiceNow incident tickets for both paths.
+- Demonstrate automated response and manual investigation workflows.
 
-### 📄 LimaCharlie D&R Rule (YAML)
+---
+
+## 🛠️ Tools & Technologies
+
+| Tool | Purpose |
+|---|---|
+| Tines 3B | SOAR workflow orchestration |
+| LimaCharlie | Endpoint Detection and Response |
+| VirusTotal | File hash reputation enrichment |
+| Slack | Security alert notifications |
+| Gmail | Email notifications |
+| ServiceNow | Incident ticket management |
+| Windows Server 2022 | Lab endpoint |
+| YAML | LimaCharlie Detection and Response rule |
+
+---
+
+## 🗺️ Architecture & Workflow
+
+The end-to-end incident response playbook is orchestrated through Tines 3B, connecting endpoint detection, threat intelligence enrichment, analyst decision-making and incident management.
+
+### SOAR Architecture
+
+<img width="928" alt="SOAR Architecture" src="https://github.com/user-attachments/assets/e7050635-07d9-45fe-874a-225020272bbe" />
+
+### Workflow
+
+`LaZagne Execution`
+↓
+`LimaCharlie Detection`
+↓
+`Tines SOAR Workflow`
+↓
+`VirusTotal Hash Enrichment`
+↓
+`Slack & Gmail Notifications`
+↓
+`Analyst Approval (YES / NO)`
+↓
+`Response Action`
+↓
+`ServiceNow Incident Ticket`
+
+---
+
+## ⚙️ How the Workflow Works
+
+### 1. Detection
+
+LimaCharlie monitors endpoint activity and triggers a custom Detection and Response rule when LaZagne execution is identified.
+
+### 2. Threat Intelligence Enrichment
+
+The detected file hash is submitted to VirusTotal for reputation checking.
+
+### 3. SOC Notifications
+
+Tines sends notifications through Slack and Gmail containing detection information, VirusTotal results and an analyst approval link.
+
+### 4. Human-in-the-Loop Approval
+
+The analyst reviews the alert and chooses:
+
+- YES – Approve containment.
+- NO – Reject containment and route for manual investigation.
+
+### 5. Response
+
+The workflow executes the appropriate response path.
+
+| Decision | Workflow Action | ServiceNow |
+|---|---|---|
+| YES | Requests endpoint isolation and process termination | Incident ticket created |
+| NO | No containment; manual investigation | Incident ticket created |
+
+---
+
+## 🛡️ Detection Engineering – LimaCharlie D&R Rule
+
+A custom Detection and Response rule was created in LimaCharlie to identify LaZagne execution.
+
+The rule evaluates Windows process creation events using:
+
+- Process file path.
+- Command-line parameters.
+- Known file hash.
+
+When matching activity is detected, the rule generates a detection report and adds a tracking tag to the sensor.
+
+### LimaCharlie D&R Rule (YAML)
 
 ```yaml
 # Detect Rule Logic
@@ -86,52 +168,90 @@ respond:
   - action: add tag
     tag: saved credential stealer
 ```
- ## 🖼️ Demo
 
+---
 
+## 🖼️ Project Demonstration & Evidence
 
 ### 1. Detection in LimaCharlie
-LaZagne execution caught by the D&R rule.
 
-<img width="1868" height="680" alt="Screenshot_15-10-2026_144024_app limacharlie io" src="https://github.com/user-attachments/assets/e8e25dc4-61b6-45ce-90cd-a0c85d7aa0f3" />
+LaZagne execution was detected by the custom D&R rule.
 
+<img width="1868" alt="LimaCharlie Detection" src="https://github.com/user-attachments/assets/e8e25dc4-61b6-45ce-90cd-a0c85d7aa0f3" />
 
+### 2. Slack and Gmail Notifications
 
-### 2. Slack and Gmail alert
-The alert with the VirusTotal score and the approval link.
+The workflow sends notifications containing detection information, VirusTotal results and the analyst approval link.
 
-<img width="1511" height="502" alt="Screenshot_15-10-2026_141847_mail google com" src="https://github.com/user-attachments/assets/27342f54-d063-491c-a1f8-6b28a2c11567" />
+**Gmail Notification**
 
+<img width="1511" alt="Gmail Notification" src="https://github.com/user-attachments/assets/27342f54-d063-491c-a1f8-6b28a2c11567" />
 
-<img width="1279" height="260" alt="Screenshot_15-10-2026_141942_app slack com" src="https://github.com/user-attachments/assets/a7e96962-22b0-48f0-b04e-b60aebb4a428" />
+**Slack Notification**
 
+<img width="1279" alt="Slack Notification" src="https://github.com/user-attachments/assets/a7e96962-22b0-48f0-b04e-b60aebb4a428" />
 
+### 3. Analyst Approval – Human-in-the-Loop
 
-### 3. Analyst approval
-The Human-In-The-Loop decision page (Yes or No).
+The analyst receives an approval page with YES and NO options.
 
-<img width="1619" height="1067" alt="Screenshot_15-10-2026_142511_forprojeccts--copper-quinoa 3b run" src="https://github.com/user-attachments/assets/fc505f8e-2148-460a-b754-c4c7762c6f07" />
+<img width="1619" alt="Analyst Approval Page" src="https://github.com/user-attachments/assets/fc505f8e-2148-460a-b754-c4c7762c6f07" />
 
+### 4. YES Path – Endpoint Isolation
 
+When the analyst selects YES:
 
-### 4. Host isolation
-The endpoint isolated from the network after the analyst approved.
+- The workflow proceeds with the approved response.
+- LimaCharlie API requests endpoint network isolation.
+- Process termination is requested.
+- A ServiceNow incident ticket is created.
 
-<img width="1283" height="458" alt="image" src="https://github.com/user-attachments/assets/bca52bb5-e832-4711-af71-097ae4c6a5e1" />
+<img width="1283" alt="Endpoint Isolation" src="https://github.com/user-attachments/assets/bca52bb5-e832-4711-af71-097ae4c6a5e1" />
 
+### 5. ServiceNow Incident Tickets
 
+ServiceNow tickets are created for both approval paths.
 
+**Approved Response – YES Path**
 
-### 5. ServiceNow tickets
-Yes path (true positive) and No path (manual investigation).
+<img width="1886" alt="ServiceNow Approved Response Ticket" src="https://github.com/user-attachments/assets/125ee604-b1e4-47cf-97bd-20928466524e" />
 
-<img width="1886" height="736" alt="image" src="https://github.com/user-attachments/assets/125ee604-b1e4-47cf-97bd-20928466524e" />
+**ServiceNow Ticket Details**
 
-<img width="1748" height="220" alt="Screenshot_15-10-2026_143919_dev374125 service-now com" src="https://github.com/user-attachments/assets/47bd1d8a-41f6-4513-b124-92813c64686f" />
+<img width="1748" alt="ServiceNow Ticket Details" src="https://github.com/user-attachments/assets/47bd1d8a-41f6-4513-b124-92813c64686f" />
 
-**If the analyst chooses No**, no containment runs. The ticket stays In Progress, and the work note says **manual investigation going on**.
+### 6. NO Path – Manual Investigation
 
-<img width="1744" height="151" alt="Screenshot_15-10-2026_143444_dev374125 service-now com" src="https://github.com/user-attachments/assets/81d0fb1f-6763-4178-af4e-b01d7a9a786c" />
+When the analyst selects NO:
+
+- No endpoint containment action is performed.
+- The alert is routed for manual investigation.
+- A ServiceNow ticket is created.
+- The ticket remains In Progress with a work note indicating that manual investigation is ongoing.
+
+<img width="1744" alt="ServiceNow Manual Investigation Ticket" src="https://github.com/user-attachments/assets/81d0fb1f-6763-4178-af4e-b01d7a9a786c" />
+
+---
+
+## 🧪 Testing & Validation
+
+Both Human-in-the-Loop response paths were successfully tested.
+
+| Test | Analyst Decision | Expected Behaviour | Result |
+|---|---|---|---|
+| Test 1 | NO | No containment; create ServiceNow ticket for manual investigation | Successfully tested |
+| Test 2 | YES | Request endpoint isolation and process termination; create ServiceNow ticket | Successfully tested |
+
+The two paths demonstrate the difference between analyst-approved automated response and manual investigation.
+
+---
+
+## 🎯 MITRE ATT&CK Mapping
+
+| Tactic | Technique | ID |
+|---|---|---|
+| Credential Access | Credentials from Password Stores | T1555 |
+| Credential Access | Credentials from Web Browsers | T1555.003 |
 
 ---
 
@@ -140,58 +260,126 @@ Yes path (true positive) and No path (manual investigation).
 > Lab use only. Never run credential-dumping tools on machines you do not own.
 
 ### Prerequisites
-- A Windows VM for the endpoint (this project used Windows Server 2022 on AWS EC2)
-- Free accounts: LimaCharlie, VirusTotal, Slack, Gmail, ServiceNow developer instance
-- A SOAR platform account
 
-### 1. Endpoint
-1. Launch the Windows VM and give it a corporate-style hostname (for example `corp-windows-client01`).
-2. Allow RDP (TCP 3389) only from your own IP.
+- A Windows VM for the endpoint.
+- LimaCharlie account.
+- VirusTotal account.
+- Slack workspace.
+- Gmail account.
+- ServiceNow developer instance.
+- Tines SOAR platform account.
 
-### 2. LimaCharlie (EDR)
-1. Create an organization and an installation key.
-2. Install the sensor on the VM with that key, and confirm it shows online under **Sensors**.
-3. Add a D&R rule that detects LaZagne execution, and confirm a detection appears when you run the tool.
+### 1. Endpoint Setup
 
-### 3. Connections in the SOAR platform
-Keep every secret in the platform's connection store, never in workflow code.
+1. Launch the Windows VM.
+2. Configure a corporate-style hostname.
+3. Allow RDP (TCP 3389) only from your own IP.
 
-| Service | What you need |
-|---------|---------------|
-| LimaCharlie | Organization ID and an API key with only the permissions needed to task sensors. Allowed URLs: `*.limacharlie.io` |
-| VirusTotal | API key. Allowed URL: `https://www.virustotal.com/*` |
-| Slack | A bot app with the `chat:write` scope, installed to the workspace and invited to the alert channel |
-| Gmail | SMTP with a Google app password (2-Step Verification must be on) |
-| ServiceNow | An OAuth application registry entry and an integration user with the `itil` role |
+### 2. LimaCharlie EDR Setup
 
-### 4. Workflow
-1. Build the workflow: receive alert, VirusTotal check, Slack and Gmail notifications, analyst approval, response and ServiceNow ticket.
-2. Test each step with sample data.
-3. Push the workflow live.
+1. Create a LimaCharlie organization.
+2. Generate an installation key.
+3. Install the sensor on the Windows VM.
+4. Confirm the sensor appears online.
+5. Create a D&R rule to detect LaZagne execution.
+6. Confirm that a detection appears when the tool is executed in the lab.
 
-### 5. Connect LimaCharlie to the workflow
-1. Copy the live webhook URL from the **Receive alert** step.
-2. In LimaCharlie, add an **Output** with the **Detections** stream and a **Webhook** destination, and paste the URL.
-3. Treat the URL as a secret, and never commit it to this repo.
+### 3. SOAR Platform Connections
 
-### 6. Run the test
-1. On the VM, run `LaZagne.exe all`.
-2. Check the detection in LimaCharlie, then the Slack and Gmail alerts.
-3. Open the approval page as the analyst. On a first run, choose **No** so nothing is isolated.
-4. Run it again and choose **Yes** to test containment.
-5. Check the ServiceNow ticket for each path.
+Configure the required integrations in the platform's connection store.
 
-### 7. Clean up
-- In LimaCharlie, release the host (**Network Isolation → Rejoin Network**).
-- Close the test tickets in ServiceNow.
-- Stop or terminate the VM.
+| Service | Requirement |
+|---|---|
+| LimaCharlie | Organization ID and API key with required sensor permissions |
+| VirusTotal | API key |
+| Slack | Bot app with `chat:write` permission |
+| Gmail | SMTP configuration with Google app password |
+| ServiceNow | OAuth application and integration user with required permissions |
+
+Keep API keys, passwords and webhook URLs out of workflow code and GitHub.
+
+### 4. Workflow Configuration
+
+Build the workflow with the following stages:
+
+1. Receive LimaCharlie detection alert.
+2. Perform VirusTotal hash lookup.
+3. Send Slack notification.
+4. Send Gmail notification.
+5. Present analyst approval page.
+6. Execute the selected response path.
+7. Create ServiceNow incident ticket.
+
+### 5. Connect LimaCharlie to the SOAR Workflow
+
+1. Copy the live webhook URL from the workflow's alert-receiving step.
+2. In LimaCharlie, configure an Output using the Detections stream.
+3. Select the Webhook destination.
+4. Configure the workflow webhook URL.
+5. Treat the webhook URL as a secret.
+
+### 6. Test the Workflow
+
+1. Execute the test scenario on the authorised lab endpoint.
+2. Confirm the detection in LimaCharlie.
+3. Check Slack and Gmail notifications.
+4. Open the analyst approval page.
+5. Select NO and verify that no containment is performed.
+6. Verify that a ServiceNow ticket is created for manual investigation.
+7. Run the test again and select YES.
+8. Verify the endpoint isolation and process termination requests.
+9. Verify the corresponding ServiceNow ticket.
+
+### 7. Cleanup
+
+- Release the isolated endpoint using LimaCharlie Network Isolation → Rejoin Network.
+- Close the test tickets in ServiceNow when appropriate.
+- Stop or terminate the lab VM.
+- Revoke temporary credentials and API keys when no longer needed.
 
 ---
+
+## 📚 Key Learnings
+
+- SOAR workflow design and orchestration.
+- LimaCharlie endpoint detection.
+- Custom Detection and Response rule development.
+- VirusTotal file hash enrichment.
+- Slack and Gmail alert integration.
+- Human-in-the-Loop approval workflows.
+- Conditional response automation.
+- Endpoint isolation and process termination requests.
+- ServiceNow incident creation.
+- Manual investigation workflows.
+- SOC incident response and escalation.
+- Integration of EDR, threat intelligence and ITSM platforms.
+
 ---
 
-## 👤 Author
+## 📄 Project Documentation
+
+The repository includes the incident report documenting the workflow and investigation.
+
+**Incident Report:**
+
+[Incident Report – INC0010003.pdf](Incident%20Report%20INC0010003.pdf)
+
+---
+
+## ⚠️ Disclaimer
+
+This project was developed for educational and cybersecurity lab purposes.
+
+Attack activity and workflow testing were conducted in a controlled lab environment. LaZagne is a credential-dumping tool and should only be used in authorised testing environments.
+
+The project demonstrates detection, threat enrichment, analyst approval, response orchestration and incident ticket management. It does not represent production SOC operations.
+
+---
+
+## 👩‍💻 Author
 
 **Rida Abbas**
-* **GitHub:** (https://github.com/ridaabbas000000-cloud)
 
+Aspiring SOC Analyst | Cybersecurity
 
+[GitHub Profile](https://github.com/ridaabbas000000-cloud)
