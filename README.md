@@ -1,7 +1,7 @@
 
 
 
-# SOAR – Human-in-the-Loop Automation
+# Human-in-the-Loop SOAR Automation for Security Incident Response
 
 Automated Incident Response playbook using Tines 3B, LimaCharlie EDR, VirusTotal, Slack, Gmail and ServiceNow, featuring Human-in-the-Loop analyst approval, endpoint containment and incident ticket management.
 
