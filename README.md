@@ -3,7 +3,7 @@
 
 # Human-in-the-Loop SOAR Automation for Security Incident Response
 
-Automated Incident Response playbook using Tines 3B, LimaCharlie EDR, VirusTotal, Slack, Gmail and ServiceNow, featuring Human-in-the-Loop analyst approval, endpoint containment and incident ticket management.
+AI-assisted SOAR incident response playbook developed using Tines 3B, integrating LimaCharlie EDR, VirusTotal, Slack, Gmail and ServiceNow. The workflow combines AI-assisted workflow development with Human-in-the-Loop analyst approval, controlled endpoint containment and automated incident ticket management.
 
 ![SOAR](https://img.shields.io/badge/Domain-SOC%20Automation-blue)
 ![EDR](https://img.shields.io/badge/EDR-LimaCharlie-green)
@@ -26,7 +26,15 @@ Two response paths were implemented and successfully tested:
 - **NO – Reject:** No containment action is performed. The alert is routed for manual investigation, and a ServiceNow incident ticket is created.
 
 Both paths demonstrate analyst-controlled incident response.
+## 🤖 AI-Assisted Workflow Development
 
+Tines 3B was used to assist in developing the SOAR workflow through AI-assisted workflow building.
+
+The workflow integrates multiple security tools to support automated incident response, including endpoint detection, threat intelligence enrichment, security notifications and incident management.
+
+Human-in-the-Loop controls were implemented to ensure that critical response actions remain under analyst supervision. Before endpoint containment, the analyst reviews the alert and explicitly approves or rejects the proposed action.
+
+This approach combines AI-assisted workflow development, security automation and human decision-making rather than allowing response actions to execute without analyst approval.
 ---
 
 ## 🎯 Project Objectives
@@ -48,7 +56,7 @@ Both paths demonstrate analyst-controlled incident response.
 
 | Tool | Purpose |
 |---|---|
-| Tines 3B | SOAR workflow orchestration |
+| Tines 3B | AI-assisted workflow development and SOAR orchestration |
 | LimaCharlie | Endpoint Detection and Response |
 | VirusTotal | File hash reputation enrichment |
 | Slack | Security alert notifications |
